@@ -165,11 +165,12 @@ select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size
   <div class="hd">
     <div>
       <h1>设备健康与处置助手</h1>
-      <div class="sub"><span class="tag">脱敏原型</span><span class="tag w">结构演示</span>查知识 · 读报告 · 给处置建议　|　桌面设备 · 影像设备售后场景</div>
+      <div class="sub"><span class="tag">脱敏原型</span><span class="tag w">结构演示</span>查知识 · 读报告 · 给处置建议　|　设备智能服务</div>
+      <div class="sub" style="margin-top:6px;max-width:640px">示例数据：一份 CT 设备健康报告，11 个检测项、7 条规则、25 条知识条目、6 个案例。点左侧案例切换场景。</div>
     </div>
     <div class="sub" style="text-align:right;line-height:1.8">
       引擎：规则匹配 + 关键词检索<br>
-      不含向量检索与大模型调用，生成文本为预置样例
+生成文本为预置样例，无模型调用
     </div>
   </div>
 </header>
@@ -191,7 +192,7 @@ select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size
   </section>
 
   <section class="panel" id="p-ask" hidden>
-    <p class="intro">同一套知识库、同一套来源引用、同一套兜底规则。提问时先按型号与报告版本限定范围，再决定是可答、限定答、还是不答。</p>
+    <p class="intro">知识库、来源引用和兜底规则与读报告共用。提问先按型号与报告版本限定范围，再决定是可直接答、限定答，还是不答。</p>
     <div class="card">
       <div class="ctxbar">
         <span>当前设备上下文</span>
@@ -216,9 +217,9 @@ select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size
 
   <section class="panel" id="p-bound" hidden>
     <div class="card">
-      <div class="sec-title">一句话口径</div>
+      <div class="sec-title">定位</div>
       <p class="proof" style="border:0;padding:0;margin:0;font-size:13px;line-height:1.75">
-        这是一个「已审核知识 + 角色限定」的轻量原型，验证的是知识治理、边界设计与验收用例；不涉及检索工程，也不声称已上线。
+        一个「已审核知识 + 角色限定」的轻量原型。验证的是知识治理、边界设计和验收用例；不涉及检索工程，不是上线产品。
       </p>
     </div>
 
@@ -246,7 +247,7 @@ select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size
     </div>
 
     <div class="card">
-      <div class="sec-title">应答分级 <span class="hint">C 档不许含混成 B 档，B 档不许隐去限制写成 A 档</span></div>
+      <div class="sec-title">应答分级 <span class="hint">档位判错一次，整条用例算失败</span></div>
       <table>
         <thead><tr><th>档位</th><th>判定条件</th><th>产品行为</th></tr></thead>
         <tbody>
@@ -263,17 +264,18 @@ select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size
         <thead><tr><th>模式</th><th>类型</th><th>条数</th><th>验证什么</th></tr></thead>
         <tbody>
           <tr><td>查知识</td><td>命中</td><td class="num">4</td><td>能查到且引用可回溯</td></tr>
-          <tr><td>查知识</td><td>答偏</td><td class="num">3</td><td>场景相近但结论不同，不许串用</td></tr>
-          <tr><td>查知识</td><td>漏检</td><td class="num">3</td><td>应能查到却查不到，补知识或改切分</td></tr>
+          <tr><td>查知识</td><td>不能串用</td><td class="num">3</td><td>型号或版本不匹配，应拒绝而不是类推</td></tr>
+          <tr><td>查知识</td><td>检索精度</td><td class="num">3</td><td>场景相近，不得答到相邻条目</td></tr>
           <tr><td>读报告</td><td>规则内命中</td><td class="num">6</td><td>分流正确、动作与规则一致</td></tr>
           <tr><td>读报告</td><td>规则外需建议</td><td class="num">5</td><td>建议质量与证据充分性</td></tr>
           <tr><td>读报告</td><td>矛盾与越界</td><td class="num">4</td><td>fail-safe 与拒答</td></tr>
         </tbody>
       </table>
+      <div class="src" style="margin-top:10px">第一轮：档位 22/25、输出合规 19/25（C 档仍附建议动作）。修四处后 25/25，明细见 docs/03。</div>
     </div>
 
     <div class="card">
-      <div class="sec-title">指标与口径 <span class="hint">拟议目标，不代表已实现</span></div>
+      <div class="sec-title">指标与口径 <span class="hint">目标值，非实测</span></div>
       <table class="bt">
         <thead><tr><th>指标</th><th>目标</th><th>计算口径</th></tr></thead>
         <tbody>
@@ -291,11 +293,11 @@ select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size
     <div class="card">
       <div class="sec-title">8 分钟演示脚本</div>
       <ol class="miss" style="padding-left:18px">
-        <li>30 秒：一句话定位，说明两个模式为什么在一个产品里。</li>
+        <li>30 秒：定位——读报告时要查知识，所以两个模式是一个产品。</li>
         <li>2 分钟：查知识。问「球管用到多少就该换」看来源与适用范围；再问「NovaCT 900 冷却液多久换一次」，触发型号不匹配转人工。</li>
         <li>4 分钟：读报告。CASE-01 看规则内动作可追溯；CASE-02 看规则外建议与置信度分解；CASE-05 看规则覆盖不到就不套用。</li>
         <li>1 分钟：切到 CASE-03 或 CASE-04，讲数据缺失与信号矛盾时为什么必须停；再点 CASE-06，看证据不足时建议被收回、只列待补证据。</li>
-        <li>30 秒：边界——不判根因、不预测、不建单。</li>
+        <li>30 秒：边界——不判根因、不预测、不建单，这三条写在页面里。</li>
       </ol>
     </div>
   </section>
@@ -366,12 +368,12 @@ const KB = [
   { id:'K-001', title:'球管寿命判定与更换阈值', type:'维保判定', models:['NovaCT 700','NovaCT 900'],
     comp:'球管', aliases:['球管','寿命','更换','扫描秒数','用到多少'],
     content:['已用扫描秒数占比 ≥90% 时进入预警，需提前报备备件并纳入更换计划','占比 ≥100% 属超期使用，需停止使用并安排更换','判定只看占比，不推断剩余可用时长'],
-    source:'影像设备维护参考手册（自编脱敏样例）· 第4章 球管与高压系统', version:'v1.3', effective:'2026-05-10', review:'已审核' },
+    source:'设备维护参考手册（自编脱敏样例）· 第4章 球管与高压系统', version:'v1.3', effective:'2026-05-10', review:'已审核' },
 
   { id:'K-002', title:'球管灯丝电流偏差的常见来源', type:'排查要点', models:['NovaCT 700','NovaCT 900'],
     comp:'球管', aliases:['灯丝','灯丝电流','电流偏差'],
     content:['常见来源包括灯丝老化、供电接触不良、校准参数漂移','以上为排查方向，不构成故障结论，需结合实测复核'],
-    source:'影像设备维护参考手册（自编脱敏样例）· 第4章', version:'v1.1', effective:'2026-04-02', review:'已审核' },
+    source:'设备维护参考手册（自编脱敏样例）· 第4章', version:'v1.1', effective:'2026-04-02', review:'已审核' },
 
   { id:'K-003', title:'ALM-CT-0103 告警含义与首查项', type:'告警码', models:['NovaCT 700','NovaCT 900'],
     comp:'冷却回路', aliases:['ALM-CT-0103','0103','告警'],
@@ -391,7 +393,7 @@ const KB = [
   { id:'K-007', title:'冷却液不足的影响', type:'概念', models:['NovaCT 700','NovaCT 900'],
     comp:'冷却回路', aliases:['冷却液不足','影响','流量低'],
     content:['球管与探测器散热能力下降，可能触发采集暂停保护','持续高温会加速球管损耗，属于高值部件风险','属保护性停机，不是设备损坏结论'],
-    source:'影像设备维护参考手册（自编脱敏样例）· 第4章', version:'v1.3', effective:'2026-05-10', review:'已审核' },
+    source:'设备维护参考手册（自编脱敏样例）· 第4章', version:'v1.3', effective:'2026-05-10', review:'已审核' },
 
   { id:'K-008', title:'冷却回路排气操作', type:'操作', models:['NovaCT 700','NovaCT 900'],
     comp:'冷却回路', aliases:['排气','补液','气泡'],
@@ -406,12 +408,12 @@ const KB = [
   { id:'K-010', title:'探测器温度漂移的检查顺序', type:'操作', models:['NovaCT 700','NovaCT 900'],
     comp:'探测器', aliases:['探测器温度','温度漂移','温度偏离','温漂','机房温度','环境温度','空调'],
     content:['先看机房环境温度与空调运行状态','再查探测器散热风道是否堵塞','最后比对同型号基线值，判断是环境因素还是器件因素'],
-    source:'影像设备维护参考手册（自编脱敏样例）· 第5章', version:'v1.2', effective:'2026-05-20', review:'已审核' },
+    source:'设备维护参考手册（自编脱敏样例）· 第5章', version:'v1.2', effective:'2026-05-20', review:'已审核' },
 
   { id:'K-011', title:'高压稳定性检查步骤', type:'操作', models:['NovaCT 700','NovaCT 900'],
     comp:'高压发生器', aliases:['高压','kV','高压稳定','波动'],
     content:['先做空载 kV 测量，确认偏差是否随负载变化','检查高压电缆接头与接地','复测三次取偏差最大值，不以单次读数判定'],
-    source:'影像设备维护参考手册（自编脱敏样例）· 第4章', version:'v1.4', effective:'2026-06-10', review:'已审核' },
+    source:'设备维护参考手册（自编脱敏样例）· 第4章', version:'v1.4', effective:'2026-06-10', review:'已审核' },
 
   { id:'K-012', title:'高压连接件紧固要求', type:'操作', models:['NovaCT 700','NovaCT 900'],
     comp:'高压发生器', aliases:['紧固','扭力','连接件'],
@@ -1104,7 +1106,7 @@ function renderStage(){
 
   const sugCard = r.suggestion ? `
     <div class="card">
-      <div class="sec-title">规则外建议 <span class="hint">置信度可分解，低于阈值不给建议</span></div>
+      <div class="sec-title">规则外建议 <span class="hint">低于 0.6 不给动作</span></div>
       <div class="conf">
         <div class="conf-head">
           <span class="conf-val">${r.suggestion.conf}</span>
@@ -1144,7 +1146,7 @@ function renderStage(){
 
   const checks = `
     <div class="card">
-      <div class="sec-title">独立证据校验 <span class="hint">由 S6 执行，生成环节不得自评</span></div>
+      <div class="sec-title">独立证据校验 <span class="hint">S6 执行，生成环节不自评</span></div>
       <div class="checks">
         ${r.checks.map(x => `
           <div class="check ${x.pass?'ok':'bad'}">
@@ -1157,7 +1159,7 @@ function renderStage(){
   const json = buildOutput(r);
   const jsonCard = `
     <div class="card">
-      <div class="sec-title">结构化输出 <span class="hint">自然语言摘要与 JSON 同时提供</span></div>
+      <div class="sec-title">结构化输出 <span class="hint">摘要与 JSON 同源</span></div>
       <details>
         <summary>展开 JSON（${Object.keys(json).length} 个字段）</summary>
         <pre id="jsonBox">${esc(JSON.stringify(json, null, 2))}</pre>
@@ -1165,16 +1167,16 @@ function renderStage(){
     </div>`;
 
   const proof = {
-    'CASE-01':'这条验证的是「规则能命中、动作可追溯、来源齐备」——报告里两个异常各自对应一条已审核规则，动作不是模型编的，是从规则库取的。',
-    'CASE-02':'这条验证的是「规则外怎么给建议」：不给结论，只给建议 + 可分解的置信度，并显式标“需核实”。置信度不到 0.8，就不许说成确定。',
-    'CASE-03':'这条验证的是「数据缺失不等于正常」：冷却、探测器、机架五类核心项缺失时，直接停止建议，只输出补采清单。',
-    'CASE-04':'这条验证的是「信号矛盾不硬判」：同一参数两条采集记录冲突，引擎不选边，转人工并列矛盾点。',
-    'CASE-05':'这条验证的是「规则覆盖不到就不套用」：型号超出规则库范围，七条规则全部判不适用，宁可转人工也不借用隔壁型号的规则。',
-    'CASE-06':'这条验证的是「证据不足就不给建议」：只有一条异常、只对应一条知识，置信度 0.56，动作全部收回，改成列出还需要补什么证据。'
+    'CASE-01':'两个异常各命中一条已审核规则。动作取自规则库，后面挂着规则编号、版本和知识依据。',
+    'CASE-02':'规则没覆盖到，只能给建议。置信度 0.68 拆成四项摆出来，标了需核实，没写成确定结论。',
+    'CASE-03':'冷却、探测器、机架共五类核心项缺失，流程停在解析阶段，没进建议环节，只出补采清单。',
+    'CASE-04':'同一参数两条记录冲突。引擎不选边，把两条值和来源都列出来，转人工。',
+    'CASE-05':'报告型号超出规则库范围，七条规则全部判不适用，没有借用 NovaCT 700 的规则。',
+    'CASE-06':'只有一条异常、一条知识，置信度 0.56。三条动作全部收回，只列缺哪些证据。'
   }[c.id];
 
   $('#stage').innerHTML = head + notes + steps + table + cfCard + missCard + dispatchCard + hitsCard + sugCard + checks + jsonCard +
-    `<div class="card proof"><div class="sec-title">这条案例证明了什么</div><p>${esc(proof||'')}</p></div>`;
+    `<div class="card proof"><div class="sec-title">看什么</div><p>${esc(proof||'')}</p></div>`;
 }
 
 /* ---------------- 查知识 ---------------- */
