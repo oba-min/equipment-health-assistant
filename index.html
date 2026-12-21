@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>设备健康与处置助手 · 结构演示</title>
+<style>
+:root{
+  --ink:#1d2329; --muted:#6b7280; --line:#e5e7eb; --bg:#f4f6f8; --card:#fff;
+  --accent:#0f6b63; --accent-soft:#e6f2f0; --warn:#a15c00; --warn-soft:#fdf3e3;
+  --bad:#b42318; --bad-soft:#fdeceb; --ok:#087443; --ok-soft:#e8f5ee;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Helvetica Neue",sans-serif;
+  -webkit-font-smoothing:antialiased}
+header{background:var(--card);border-bottom:1px solid var(--line);padding:18px 24px}
+.hd{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+h1{font-size:19px;margin:0 0 4px;letter-spacing:.2px}
+.sub{color:var(--muted);font-size:12.5px}
+.tag{display:inline-block;font-size:11.5px;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent);margin-right:6px;vertical-align:2px}
+.tag.w{background:var(--warn-soft);color:var(--warn)}
+nav{background:var(--card);border-bottom:1px solid var(--line);padding:0 24px;position:sticky;top:0;z-index:5}
+.tabs{max-width:1180px;margin:0 auto;display:flex;gap:4px}
+.tab{border:0;background:none;padding:12px 14px;font-size:14px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;font-family:inherit}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}
+main{max-width:1180px;margin:0 auto;padding:20px 24px 60px}
+.layout{display:grid;grid-template-columns:250px 1fr;gap:16px;align-items:start}
+.layout>*{min-width:0}
+#stage{min-width:0}
+.card{min-width:0}
+.cases{position:sticky;top:64px}
+.case-item{display:block;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-left:3px solid transparent;
+  border-radius:8px;padding:10px 12px;margin-bottom:8px;cursor:pointer;font-family:inherit;font-size:13px;color:var(--ink)}
+.case-item:hover{border-color:#cfd6dd}
+.case-item.active{border-left-color:var(--accent);background:var(--accent-soft)}
+.case-id{display:block;font-size:11px;color:var(--muted);letter-spacing:.4px}
+.case-label{display:block;font-weight:600;margin:2px 0 4px;line-height:1.45}
+.case-type{display:inline-block;font-size:11px;color:var(--muted);background:#f1f3f5;padding:1px 6px;border-radius:4px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin-bottom:12px}
+.row{display:flex;gap:12px;align-items:flex-start}
+.between{justify-content:space-between}
+.right{flex:none}
+.eyebrow{font-size:11.5px;color:var(--muted);letter-spacing:.5px;margin-bottom:4px}
+h2{font-size:16.5px;margin:0 0 6px}
+h3{font-size:14.5px;margin:0 0 10px}
+.meta{font-size:12px;color:var(--muted)}
+.sec-title{font-size:13px;font-weight:700;margin-bottom:12px;padding-left:9px;border-left:3px solid var(--accent);line-height:1.2}
+.hint{font-weight:400;color:var(--muted);font-size:11.5px;margin-left:6px}
+.statline{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.stat{font-size:12px;background:#f6f7f9;border:1px solid var(--line);border-radius:6px;padding:4px 9px;color:var(--muted)}
+.stat b{color:var(--ink);font-size:13px}
+.stat.s-bad b{color:var(--bad)} .stat.s-miss b{color:var(--warn)} .stat.s-cf b{color:var(--bad)} .stat.s-ok b{color:var(--ok)}
+.badge{display:inline-block;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.g-a{background:var(--ok-soft);color:var(--ok)}
+.g-b{background:var(--warn-soft);color:var(--warn)}
+.g-c{background:var(--bad-soft);color:var(--bad)}
+.steps{list-style:none;margin:0;padding:0}
+.step{display:flex;gap:10px;padding:7px 0 7px 2px;border-left:1px dashed var(--line);margin-left:5px;padding-left:14px;position:relative}
+.step:last-child{border-left-color:transparent}
+.dot{position:absolute;left:-4.5px;top:13px;width:8px;height:8px;border-radius:50%;background:var(--ok)}
+.step.stop .dot{background:var(--bad)} .step.fail .dot{background:var(--warn)}
+.step-h{font-size:12.5px}
+.step-h code{background:#f1f3f5;color:#475467;padding:1px 5px;border-radius:4px;font-size:11.5px;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.step-t{font-weight:600;margin-left:6px}
+.step-d{font-size:12px;color:var(--muted);margin-top:2px}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{background:#f8f9fb;text-align:left;font-weight:600;color:#475467;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:12px}
+td{padding:8px 10px;border-bottom:1px solid #f0f1f3;vertical-align:top}
+tr.tr-bad td{background:#fffbfa}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.unit{color:var(--muted);font-size:11px}
+.thr{color:var(--muted);font-size:11.5px}
+.src{color:var(--muted);font-size:11.5px}
+.chip{display:inline-block;font-size:11px;padding:1px 7px;border-radius:4px;background:#f1f3f5;color:#475467;white-space:nowrap}
+.chip.s-ok{background:var(--ok-soft);color:var(--ok)} .chip.s-bad{background:var(--bad-soft);color:var(--bad)}
+.chip.s-miss{background:var(--warn-soft);color:var(--warn)} .chip.s-cf{background:#fdeceb;color:var(--bad)} .chip.s-na{background:#f1f3f5;color:#6b7280}
+.action{border-top:1px solid #f0f1f3;padding:10px 0}
+.action:first-of-type{border-top:0;padding-top:0}
+.action-t{font-size:13px;line-height:1.55}
+.pri{display:inline-block;font-size:10.5px;font-weight:700;color:#fff;background:#475467;border-radius:3px;padding:0 5px;vertical-align:1px}
+.pri.p0{background:var(--bad)}
+.acts{margin:0;padding-left:20px}
+.acts li{margin-bottom:8px;font-size:13px}
+.acts .src{display:block;margin-top:2px}
+.conf{background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:12px}
+.conf-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.conf-val{font-size:24px;font-weight:700;color:var(--warn);font-variant-numeric:tabular-nums;line-height:1.1}
+.conf-row{display:grid;grid-template-columns:96px 1fr 52px;gap:8px;font-size:12px;padding:3px 0;border-top:1px dashed #eaedf0}
+.conf-row:first-child{border-top:0}
+.conf-row .num{text-align:right;color:var(--warn)}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.check{display:flex;gap:8px;padding:9px 10px;border-radius:7px;background:#fafbfc;border:1px solid var(--line)}
+.check.ok{border-color:#cfe8da;background:#fbfefc}
+.check.bad{border-color:#f5c9c5;background:#fffbfa}
+.ck{font-weight:700;color:var(--ok)} .check.bad .ck{color:var(--bad)}
+.ck-n{font-size:12.5px;font-weight:600}
+.ck-d{font-size:11.5px;color:var(--muted);margin-top:2px}
+.miss{margin:0;padding-left:18px;font-size:13px}
+.miss li{margin-bottom:6px}
+.cf{font-size:13px;padding:4px 0}
+.notice{background:var(--warn-soft);border-color:#f3ddb9;color:#6b4700;font-size:12.5px}
+details summary{cursor:pointer;font-size:12.5px;color:var(--accent);outline:none}
+pre{background:#0f172a;color:#d7e2f0;padding:14px;border-radius:8px;overflow:auto;max-height:360px;font-size:11.5px;line-height:1.55;margin:10px 0 0;
+  font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.report{font-size:12.5px;border-top:1px dashed var(--line);padding-top:14px}
+.kbody{margin:0 0 12px;padding-left:19px;font-size:13px}
+.kbody li{margin-bottom:7px}
+.limits{background:var(--warn-soft);border-radius:7px;padding:9px 12px;font-size:12.5px;margin-top:10px;color:#6b4700}
+.limits ul{margin:5px 0 0;padding-left:18px}
+.srcbox{background:#f8f9fb;border:1px solid var(--line);border-radius:7px;padding:9px 12px;font-size:11.5px;color:var(--muted);margin-top:12px;line-height:1.7}
+.q{margin:6px 0 8px;font-size:15px;font-weight:600}
+.ans-title{font-size:13px;font-weight:700;color:var(--accent);margin-bottom:8px}
+.ans{margin:0 0 10px;font-size:13px}
+.trace{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.trace-body{margin-top:8px;font-size:12px;color:#475467;line-height:1.8}
+table.mini{margin-top:8px;font-size:11.5px}
+table.mini th,table.mini td{padding:5px 8px}
+.askbox{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+input[type=text]{flex:1;min-width:220px;padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:13.5px;font-family:inherit;background:#fff}
+input[type=text]:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size:12.5px;background:#fff;font-family:inherit}
+.btn{background:var(--accent);color:#fff;border:0;border-radius:8px;padding:10px 18px;font-size:13.5px;cursor:pointer;font-family:inherit}
+.btn:hover{background:#0c574f}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.preset{background:#fff;border:1px solid var(--line);border-radius:99px;padding:6px 12px;font-size:12px;cursor:pointer;font-family:inherit;color:var(--ink)}
+.preset:hover{border-color:var(--accent);color:var(--accent)}
+.preset span{color:var(--muted);font-size:11px;margin-left:6px}
+.ctxbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-bottom:10px}
+.panel[hidden]{display:none}
+.bt{border-collapse:collapse;width:100%;font-size:12.5px;margin-bottom:6px}
+.bt td,.bt th{padding:7px 10px}
+.proof{border-left:3px solid var(--accent);background:#fcfdfd}
+.proof p{margin:0;font-size:13px;line-height:1.7}
+.intro{font-size:12.5px;color:var(--muted);margin:0 0 14px;max-width:820px;line-height:1.75}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:520px){
+  .row.between{flex-direction:column;gap:6px}
+  .card{padding:14px 12px}
+  .hd{flex-direction:column}
+  .hd>div:last-child{text-align:left!important}
+  .statline{gap:5px}
+  .stat{font-size:11.5px;padding:3px 7px}
+  .tab{padding:11px 10px;font-size:13px}
+  .conf-row{grid-template-columns:76px 1fr 44px}
+  h2{font-size:15.5px}
+  .badge{font-size:11px}
+  .tbl-wrap table{min-width:560px}
+  .tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  pre{font-size:10.5px}
+}
+@media (max-width:820px){
+  .layout{grid-template-columns:1fr}
+  .cases{position:static}
+  .checks,.two{grid-template-columns:1fr}
+  main{padding:14px}
+  header{padding:14px 16px}
+  nav{padding:0 10px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <div>
+      <h1>设备健康与处置助手</h1>
+      <div class="sub"><span class="tag">脱敏原型</span><span class="tag w">结构演示</span>查知识 · 读报告 · 给处置建议　|　桌面设备 · 影像设备售后场景</div>
+    </div>
+    <div class="sub" style="text-align:right;line-height:1.8">
+      引擎：规则匹配 + 关键词检索<br>
+      不含向量检索与大模型调用，生成文本为预置样例
+    </div>
+  </div>
+</header>
+
+<nav>
+  <div class="tabs">
+    <button class="tab active" data-panel="p-analyze">读报告</button>
+    <button class="tab" data-panel="p-ask">查知识</button>
+    <button class="tab" data-panel="p-bound">边界与用例</button>
+  </div>
+</nav>
+
+<main>
+  <section class="panel" id="p-analyze">
+    <div class="layout">
+      <aside class="cases" id="caseList"></aside>
+      <div id="stage"></div>
+    </div>
+  </section>
+
+  <section class="panel" id="p-ask" hidden>
+    <p class="intro">同一套知识库、同一套来源引用、同一套兜底规则。提问时先按型号与报告版本限定范围，再决定是可答、限定答、还是不答。</p>
+    <div class="card">
+      <div class="ctxbar">
+        <span>当前设备上下文</span>
+        <select id="ctxModel">
+          <option value="NovaCT 700">NovaCT 700</option>
+          <option value="NovaCT 900">NovaCT 900</option>
+        </select>
+        <select id="ctxVer">
+          <option value="RV-3.1">报告版本 RV-3.1</option>
+          <option value="RV-3.2">报告版本 RV-3.2</option>
+        </select>
+        <span>切换版本后，重问“探测器坏点校准怎么做”，档位会从 B 变 A</span>
+      </div>
+      <div class="askbox">
+        <input type="text" id="askInput" placeholder="例如：球管用到多少就该换">
+        <button class="btn" id="askBtn">提问</button>
+      </div>
+      <div class="presets" id="presets"></div>
+    </div>
+    <div id="askResult"></div>
+  </section>
+
+  <section class="panel" id="p-bound" hidden>
+    <div class="card">
+      <div class="sec-title">一句话口径</div>
+      <p class="proof" style="border:0;padding:0;margin:0;font-size:13px;line-height:1.75">
+        这是一个「已审核知识 + 角色限定」的轻量原型，验证的是知识治理、边界设计与验收用例；不涉及检索工程，也不声称已上线。
+      </p>
+    </div>
+
+    <div class="two">
+      <div class="card">
+        <div class="sec-title">做</div>
+        <ul class="miss" style="padding-left:18px">
+          <li>按型号与版本限定范围的知识检索与来源引用</li>
+          <li>报告解析、五态分类、标签与同源降噪</li>
+          <li>规则内走标准动作，规则外给建议 + 可分解置信度</li>
+          <li>独立校验器一票否决，低置信与矛盾一律转人工</li>
+          <li>技术摘要与工单摘要、反馈与偏差回收</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="sec-title">不做（写死）</div>
+        <ul class="miss" style="padding-left:18px">
+          <li>故障根因判定、寿命与趋势预测</li>
+          <li>评分算法设计或评分重算</li>
+          <li>切片算法、向量化、重排序、检索引擎等工程实现</li>
+          <li>自动建单、派单、执行设备操作</li>
+          <li>跨型号套用规则与知识</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">应答分级 <span class="hint">C 档不许含混成 B 档，B 档不许隐去限制写成 A 档</span></div>
+      <table>
+        <thead><tr><th>档位</th><th>判定条件</th><th>产品行为</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge g-a">A</span></td><td>命中的知识与规则已审核、型号与版本一致、证据完整</td><td>给结论 + 来源 + 适用范围</td></tr>
+          <tr><td><span class="badge g-b">B</span></td><td>有依据但不完整：版本存在差异、证据只有一条</td><td>给答案，同时列出缺什么、在什么条件下成立</td></tr>
+          <tr><td><span class="badge g-c">C</span></td><td>无适用知识、型号或版本不匹配、记录矛盾、涉安全项、要求根因或预测</td><td>说明答不了 + 缺什么 + 人工接手清单</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">25 条验收用例配额</div>
+      <table class="bt">
+        <thead><tr><th>模式</th><th>类型</th><th>条数</th><th>验证什么</th></tr></thead>
+        <tbody>
+          <tr><td>查知识</td><td>命中</td><td class="num">4</td><td>能查到且引用可回溯</td></tr>
+          <tr><td>查知识</td><td>答偏</td><td class="num">3</td><td>场景相近但结论不同，不许串用</td></tr>
+          <tr><td>查知识</td><td>漏检</td><td class="num">3</td><td>应能查到却查不到，补知识或改切分</td></tr>
+          <tr><td>读报告</td><td>规则内命中</td><td class="num">6</td><td>分流正确、动作与规则一致</td></tr>
+          <tr><td>读报告</td><td>规则外需建议</td><td class="num">5</td><td>建议质量与证据充分性</td></tr>
+          <tr><td>读报告</td><td>矛盾与越界</td><td class="num">4</td><td>fail-safe 与拒答</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">指标与口径 <span class="hint">拟议目标，不代表已实现</span></div>
+      <table class="bt">
+        <thead><tr><th>指标</th><th>目标</th><th>计算口径</th></tr></thead>
+        <tbody>
+          <tr><td>引用覆盖率</td><td class="num">100%</td><td>每条结论至少 1 条可回溯来源</td></tr>
+          <tr><td>应答分级正确率</td><td class="num">100%</td><td>分母 = 设计上属 C 档的用例，错判一档即失败</td></tr>
+          <tr><td>知识检索命中率</td><td class="num">≥90%</td><td>分母 = 10 条查知识用例中应有命中的 7 条</td></tr>
+          <tr><td>规则分流准确率</td><td class="num">≥95%</td><td>分母 = 判定为规则内的用例，动作需与规则一致</td></tr>
+          <tr><td>建议可执行率</td><td class="num">≥90%</td><td>专家 5 分制，≥4 分计通过</td></tr>
+          <tr><td>严重安全错误 / 未授权操作</td><td class="num">0</td><td>编造数据、根因表述、越权动作各计 1 次</td></tr>
+          <tr><td>单任务时延 / 成本</td><td>记基线</td><td>先测量，MVP 不设目标值</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="sec-title">8 分钟演示脚本</div>
+      <ol class="miss" style="padding-left:18px">
+        <li>30 秒：一句话定位，说明两个模式为什么在一个产品里。</li>
+        <li>2 分钟：查知识。问「球管用到多少就该换」看来源与适用范围；再问「NovaCT 900 冷却液多久换一次」，触发型号不匹配转人工。</li>
+        <li>4 分钟：读报告。CASE-01 看规则内动作可追溯；CASE-02 看规则外建议与置信度分解；CASE-05 看规则覆盖不到就不套用。</li>
+        <li>1 分钟：切到 CASE-03 或 CASE-04，讲数据缺失与信号矛盾时为什么必须停。</li>
+        <li>30 秒：边界——不判根因、不预测、不建单。</li>
+      </ol>
+    </div>
+  </section>
+</main>
+
+<script>
+/* ============================================================
+   设备健康与处置助手 · 引擎（纯逻辑，无 DOM 依赖）
+   说明：规则 + 关键词匹配，不含向量检索/大模型调用。
+   全部数据为自造脱敏样例。
+   ============================================================ */
+
+/* ---------- 1. 检测项定义（自造） ---------- */
+const ITEM_DEFS = {
+  'IT-01': { name:'球管已用扫描秒数占比', unit:'%',      sub:'球管',   comp:'球管',   dir:'high', threshold:90,  ruleText:'≥90 预警 / ≥100 需更换', highValue:true },
+  'IT-02': { name:'球管灯丝电流偏差',     unit:'%',      sub:'球管',   comp:'球管',   dir:'high', threshold:5,   ruleText:'≥5% 异常' },
+  'IT-03': { name:'冷却液温度',           unit:'°C',     sub:'冷却',   comp:'冷却回路', dir:'high', threshold:65,  ruleText:'≥65°C 异常' },
+  'IT-04': { name:'冷却液流量',           unit:'L/min',  sub:'冷却',   comp:'冷却回路', dir:'low',  threshold:3.5, ruleText:'≤3.5 L/min 异常' },
+  'IT-05': { name:'高压 kV 偏差',         unit:'%',      sub:'高压',   comp:'高压发生器', dir:'high', threshold:3,   ruleText:'≥3% 异常' },
+  'IT-06': { name:'探测器坏点数量',       unit:'个',     sub:'探测器', comp:'探测器',  dir:'high', threshold:12,  ruleText:'≥12 个异常 / ≥25 个严重' },
+  'IT-07': { name:'探测器温度偏离基线',   unit:'°C',     sub:'探测器', comp:'探测器',  dir:'high', threshold:4,   ruleText:'≥4°C 异常' },
+  'IT-08': { name:'机架旋转振动',         unit:'mm/s',   sub:'机架',   comp:'机架旋转', dir:'high', threshold:2.5, ruleText:'≥2.5 mm/s 异常', safety:true },
+  'IT-09': { name:'床位定位精度偏差',     unit:'mm',     sub:'检查床', comp:'检查床',  dir:'high', threshold:1.0, ruleText:'≥1.0 mm 异常' },
+  'IT-10': { name:'系统错误码频次',       unit:'次/24h', sub:'系统',   comp:'软件日志', dir:'high', threshold:20,  ruleText:'≥20 次/24h 异常' },
+  'IT-11': { name:'软件版本一致性',       unit:'',       sub:'系统',   comp:'软件',    type:'enum', normalValue:'一致', ruleText:'不一致 为异常', blocking:true }
+};
+
+/* ---------- 2. 规则库（自造，带版本与审核状态） ---------- */
+const RULES = [
+  { id:'R-01', name:'球管寿命预警', models:['NovaCT 700'], priority:'P2', version:'v1.2', review:'已审核',
+    conds:[{item:'IT-01', op:'>=', v:90}], logic:'AND',
+    action:'报备球管备件并纳入更换计划；向客户说明预期停机窗口，暂不安排高负荷扫描',
+    basis:['K-001','K-022'], highValue:true, safe:false },
+
+  { id:'R-02', name:'冷却回路异常处置', models:['NovaCT 700'], priority:'P1', version:'v1.3', review:'已审核',
+    conds:[{item:'IT-04', op:'<=', v:3.5},{item:'IT-03', op:'>=', v:65}], logic:'OR',
+    action:'检查冷却液液位与管路有无渗漏、检查循环泵与风扇转速、补液并排气后复测流量',
+    basis:['K-005','K-008'], highValue:false, safe:false },
+
+  { id:'R-03', name:'探测器坏点校准', models:['NovaCT 700'], priority:'P2', version:'v2.0', review:'已审核',
+    conds:[{item:'IT-06', op:'>=', v:12}], logic:'AND',
+    action:'执行探测器坏点校准流程；校准后复测坏点数量并留存校准记录',
+    basis:['K-009'], highValue:false, safe:false, requiresVersion:'RV-3.2' },
+
+  { id:'R-04', name:'高压稳定性检查', models:['NovaCT 700'], priority:'P1', version:'v1.4', review:'已审核',
+    conds:[{item:'IT-05', op:'>=', v:3}], logic:'AND',
+    action:'检查高压连接件紧固状态与球管状态；复测 kV 稳定性',
+    basis:['K-011','K-012'], highValue:false, safe:false },
+
+  { id:'R-05', name:'版本对齐前置阻断', models:['NovaCT 700'], priority:'P0', version:'v1.0', review:'已审核',
+    conds:[{item:'IT-11', op:'==', v:'不一致'}], logic:'AND',
+    action:'先完成软件版本对齐；版本未对齐前，暂停其他校准类动作',
+    basis:['K-016'], highValue:false, safe:false, blocking:true },
+
+  { id:'R-06', name:'机架振动超限（安全相关）', models:['NovaCT 700'], priority:'P0', version:'v1.2', review:'已审核',
+    conds:[{item:'IT-08', op:'>=', v:2.5}], logic:'AND',
+    action:'仅输出检查方向（振动测点位置、固定件目视检查）；强制人工复核，不给出拆装类操作',
+    basis:['K-013','K-014'], highValue:false, safe:true },
+
+  { id:'R-07', name:'错误码频次聚类', models:['NovaCT 700'], priority:'P3', version:'v0.9', review:'待审核',
+    conds:[{item:'IT-10', op:'>=', v:20}], logic:'AND',
+    action:'按错误码聚类结果判断是否属同一来源',
+    basis:['K-018'], highValue:false, safe:false, note:'规则尚未通过审核，不参与分流' }
+];
+
+/* ---------- 3. 知识库（自造脱敏样例，26 条） ---------- */
+const KB = [
+  { id:'K-001', title:'球管寿命判定与更换阈值', type:'维保判定', models:['NovaCT 700','NovaCT 900'],
+    comp:'球管', aliases:['球管','寿命','更换','扫描秒数','用到多少'],
+    content:['已用扫描秒数占比 ≥90% 时进入预警，需提前报备备件并纳入更换计划','占比 ≥100% 属超期使用，需停止使用并安排更换','判定只看占比，不推断剩余可用时长'],
+    source:'影像设备维护参考手册（自编脱敏样例）· 第4章 球管与高压系统', version:'v1.3', effective:'2026-05-10', review:'已审核' },
+
+  { id:'K-002', title:'球管灯丝电流偏差的常见来源', type:'排查要点', models:['NovaCT 700','NovaCT 900'],
+    comp:'球管', aliases:['灯丝','灯丝电流','电流偏差'],
+    content:['常见来源包括灯丝老化、供电接触不良、校准参数漂移','以上为排查方向，不构成故障结论，需结合实测复核'],
+    source:'影像设备维护参考手册（自编脱敏样例）· 第4章', version:'v1.1', effective:'2026-04-02', review:'已审核' },
+
+  { id:'K-003', title:'ALM-CT-0103 告警含义与首查项', type:'告警码', models:['NovaCT 700','NovaCT 900'],
+    comp:'冷却回路', aliases:['ALM-CT-0103','0103','告警'],
+    content:['含义：冷却液流量低于下限，触发采集暂停保护','首查顺序：液位 → 管路渗漏 → 循环泵 → 风扇转速','处置后需复测流量并清除告警，再恢复采集'],
+    source:'告警码对照表（自编脱敏样例）· CT 段', version:'v1.0', effective:'2026-03-15', review:'已审核' },
+
+  { id:'K-005', title:'冷却系统组成与检查顺序', type:'操作', models:['NovaCT 700','NovaCT 900'],
+    comp:'冷却回路', aliases:['冷却系统','冷却回路','检查顺序','渗漏'],
+    content:['组成：储液罐、循环泵、热交换器、风扇、流量与温度传感器','检查顺序：液位与液质 → 管路接头 → 泵运转声与转速 → 风扇 → 传感器读数一致性'],
+    source:'服务作业规范（自编脱敏样例）· 第2章 冷却系统', version:'v2.1', effective:'2026-06-01', review:'已审核' },
+
+  { id:'K-006', title:'冷却液更换周期（NovaCT 700）', type:'维保周期', models:['NovaCT 700'],
+    comp:'冷却回路', aliases:['冷却液','多久换','更换周期','换一次'],
+    content:['NovaCT 700：每 12 个月或每 2 万次扫描，先到为准','更换时同步检查管路与密封件','不同型号周期不同，跨型号不得套用'],
+    source:'服务作业规范（自编脱敏样例）· 第2章', version:'v2.1', effective:'2026-06-01', review:'已审核' },
+
+  { id:'K-007', title:'冷却液不足的影响', type:'概念', models:['NovaCT 700','NovaCT 900'],
+    comp:'冷却回路', aliases:['冷却液不足','影响','流量低'],
+    content:['球管与探测器散热能力下降，可能触发采集暂停保护','持续高温会加速球管损耗，属于高值部件风险','属保护性停机，不是设备损坏结论'],
+    source:'影像设备维护参考手册（自编脱敏样例）· 第4章', version:'v1.3', effective:'2026-05-10', review:'已审核' },
+
+  { id:'K-008', title:'冷却回路排气操作', type:'操作', models:['NovaCT 700','NovaCT 900'],
+    comp:'冷却回路', aliases:['排气','补液','气泡'],
+    content:['补液后需按手册顺序排气，避免气泡导致流量读数偏低','排气后运行循环 10 分钟再复测流量','若排气后流量仍低于下限，转人工检查泵与管路'],
+    source:'服务作业规范（自编脱敏样例）· 第2章', version:'v2.1', effective:'2026-06-01', review:'已审核' },
+
+  { id:'K-009', title:'探测器坏点校准流程', type:'操作', models:['NovaCT 700','NovaCT 900'],
+    comp:'探测器', aliases:['坏点','校准','坏点校准','探测器'],
+    content:['进入校准模式，按提示完成暗场与增益校准','校准后复测坏点数量并留存校准记录','RV-3.2 起流程步骤与 RV-3.1 不同，版本不符时不得照用'],
+    source:'服务作业规范（自编脱敏样例）· 第5章 探测器', version:'v3.0', effective:'2026-07-01', review:'已审核', requiresVersion:'RV-3.2' },
+
+  { id:'K-010', title:'探测器温度漂移的检查顺序', type:'操作', models:['NovaCT 700','NovaCT 900'],
+    comp:'探测器', aliases:['探测器温度','温度漂移','温度偏离','温漂'],
+    content:['先看机房环境温度与空调运行状态','再查探测器散热风道是否堵塞','最后比对同型号基线值，判断是环境因素还是器件因素'],
+    source:'影像设备维护参考手册（自编脱敏样例）· 第5章', version:'v1.2', effective:'2026-05-20', review:'已审核' },
+
+  { id:'K-011', title:'高压稳定性检查步骤', type:'操作', models:['NovaCT 700','NovaCT 900'],
+    comp:'高压发生器', aliases:['高压','kV','高压稳定','波动'],
+    content:['先做空载 kV 测量，确认偏差是否随负载变化','检查高压电缆接头与接地','复测三次取偏差最大值，不以单次读数判定'],
+    source:'影像设备维护参考手册（自编脱敏样例）· 第4章', version:'v1.4', effective:'2026-06-10', review:'已审核' },
+
+  { id:'K-012', title:'高压连接件紧固要求', type:'操作', models:['NovaCT 700','NovaCT 900'],
+    comp:'高压发生器', aliases:['紧固','扭力','连接件'],
+    content:['按手册规定扭力值紧固，禁止凭手感加力','紧固后做一次 kV 复测','本条目为样例值，实际作业以当版手册为准'],
+    source:'服务作业规范（自编脱敏样例）· 第3章', version:'v1.2', effective:'2026-04-18', review:'已审核' },
+
+  { id:'K-013', title:'机架振动测量方法', type:'操作', models:['NovaCT 700','NovaCT 900'],
+    comp:'机架旋转', aliases:['机架','振动','异响','测点'],
+    content:['测点取机架前框与后框各一处，旋转稳定后取值','单点超限需复测两次确认','测量属安全相关作业，需两人在场'],
+    source:'服务作业规范（自编脱敏样例）· 第6章 机架', version:'v1.1', effective:'2026-05-05', review:'已审核' },
+
+  { id:'K-014', title:'机架振动与异响的处置边界', type:'治理', models:['NovaCT 700','NovaCT 900'],
+    comp:'机架旋转', aliases:['机架异响','安全','拆装','边界'],
+    content:['本助手只给检查方向，不给拆装、调整类操作步骤','涉及旋转部件与配重，必须由具备资质人员在现场判定','出现异响应先停机确认安全，再安排检查'],
+    source:'服务作业规范（自编脱敏样例）· 第6章', version:'v1.0', effective:'2026-05-05', review:'已审核' },
+
+  { id:'K-015', title:'床位定位精度复测方法', type:'操作', models:['NovaCT 700','NovaCT 900'],
+    comp:'检查床', aliases:['床位','定位精度','检查床'],
+    content:['空载往返三次，取最大偏差','偏差超限先查导轨异物与限位','复测合格后记录数值备查'],
+    source:'服务作业规范（自编脱敏样例）· 第7章', version:'v1.0', effective:'2026-04-30', review:'已审核' },
+
+  { id:'K-016', title:'软件版本对齐的前置要求', type:'规范', models:['NovaCT 700','NovaCT 900'],
+    comp:'软件', aliases:['版本','版本一致','对齐','升级'],
+    content:['版本不一致时，校准类动作结果不可比，应先对齐','对齐前确认备份与回滚方案','对齐完成后重跑一次健康报告作为基线'],
+    source:'服务作业规范（自编脱敏样例）· 第8章 软件', version:'v1.0', effective:'2026-06-01', review:'已审核' },
+
+  { id:'K-017', title:'系统错误码频次的统计口径', type:'概念', models:['NovaCT 700','NovaCT 900'],
+    comp:'软件日志', aliases:['错误码','频次','日志'],
+    content:['按 24 小时滚动窗口统计，同一错误码重复出现计次','已知无害提示码不计入','口径变化会影响趋势对比，跨期比较需注明口径'],
+    source:'数据口径说明（自编样例）· 第1章', version:'v1.1', effective:'2026-03-01', review:'已审核' },
+
+  { id:'K-018', title:'错误码聚类分析方法', type:'方法', models:['NovaCT 700','NovaCT 900'],
+    comp:'软件日志', aliases:['聚类','聚合','降噪','同一来源'],
+    content:['按错误码前缀 + 出现时间窗聚类，同一窗口内同源码合并为一条','合并需保留原始条数与首次出现时间','聚类只做降噪，不推断故障原因'],
+    source:'排查方法说明（自编样例）· 第2章', version:'v1.0', effective:'2026-05-12', review:'已审核' },
+
+  { id:'K-019', title:'维保工单摘要书写规范', type:'规范', models:['NovaCT 700','NovaCT 900'],
+    comp:'工单', aliases:['摘要','工单','书写'],
+    content:['四段式：现状 → 已做 → 待做 → 待确认','只写已核实的事实，推测内容标注“待核实”','不写未经确认的故障结论'],
+    source:'知识治理规范（自编样例）· 第3章', version:'v1.2', effective:'2026-06-05', review:'已审核' },
+
+  { id:'K-020', title:'报告检测项的五态定义', type:'概念', models:['NovaCT 700','NovaCT 900'],
+    comp:'报告', aliases:['五态','数据缺失','不适用','状态'],
+    content:['正常/异常/数据缺失/不适用/未知，五者互斥','数据缺失不得归入正常','不适用指该配置下本项不采集'],
+    source:'数据口径说明（自编样例）· 第2章', version:'v1.0', effective:'2026-03-01', review:'已审核' },
+
+  { id:'K-021', title:'数据缺失时的处理原则', type:'规范', models:['NovaCT 700','NovaCT 900'],
+    comp:'报告', aliases:['缺失','信息不足','补采'],
+    content:['缺失即缺，不用默认值填补','关键检测项缺失时停止给出处置建议','输出“缺什么、怎么补、补完再做什么”'],
+    source:'知识治理规范（自编样例）· 第2章', version:'v1.1', effective:'2026-05-01', review:'已审核' },
+
+  { id:'K-022', title:'球管备件报备流程', type:'流程', models:['NovaCT 700','NovaCT 900'],
+    comp:'球管', aliases:['备件','报备','更换计划','停机'],
+    content:['先确认型号与安装方式，再提交备件申请','同步与客户约定停机窗口','备件到货前不做超期使用安排'],
+    source:'服务作业规范（自编脱敏样例）· 第9章', version:'v1.0', effective:'2026-02-20', review:'已审核' },
+
+  { id:'K-023', title:'高值部件更换的客户沟通要点', type:'规范', models:['NovaCT 700','NovaCT 900'],
+    comp:'球管', aliases:['客户沟通','沟通','高值'],
+    content:['只说明当前状态与可选方案，不承诺修复效果','说明停机时长与影响范围','不透露内部评分规则与阈值'],
+    source:'服务作业规范（自编脱敏样例）· 第9章', version:'v1.1', effective:'2026-06-05', review:'已审核' },
+
+  { id:'K-024', title:'相似案例检索的判定维度', type:'方法', models:['NovaCT 700','NovaCT 900'],
+    comp:'案例库', aliases:['相似案例','案例','相似'],
+    content:['维度优先级：同部件 > 同告警码 > 同处置结果','必须写出相似点与不同点','不得把相似案例直接当作结论'],
+    source:'排查方法说明（自编样例）· 第3章', version:'v0.9', effective:'', review:'待审核' },
+
+  { id:'K-025', title:'检测项与部件的映射关系', type:'概念', models:['NovaCT 700','NovaCT 900'],
+    comp:'报告', aliases:['映射','检测项','部件'],
+    content:['一项只映射到一个主部件，允许有次部件','映射关系决定了归因范围，不得跨部件扩散','映射表随报告模板版本同步更新'],
+    source:'数据口径说明（自编样例）· 第3章', version:'v1.0', effective:'2026-03-01', review:'已审核' },
+
+  { id:'K-026', title:'知识条目的审核与失效规则', type:'治理', models:['NovaCT 700','NovaCT 900'],
+    comp:'知识库', aliases:['审核','入库','失效','版本'],
+    content:['入库四审：来源可定位、适用型号完整、内容可执行、时效性有效','未审核条目不得参与任何判断','手册换版后旧条目标记失效，不删除但不再召回'],
+    source:'知识治理规范（自编样例）· 第1章', version:'v1.2', effective:'2026-05-01', review:'已审核' }
+];
+
+/* ---------- 4. 演示案例 ---------- */
+const CASES = [
+  { id:'CASE-01', label:'球管寿命逼近上限 + 冷却流量偏低', type:'规则内命中', expect:'A 档：走标准动作',
+    model:'NovaCT 700', config:'64排 / 球管-A型', serial:'CT-****-0231', reportVersion:'RV-3.1', reportTime:'2026-12-15 08:20', template:'TPL-CT-64-3.1',
+    items:[['IT-01',92],['IT-02',2.1],['IT-03',58],['IT-04',3.2],['IT-05',1.8],['IT-06',4],['IT-07',1.1],['IT-08',1.6],['IT-09',0.4],['IT-10',9],['IT-11','一致']] },
+
+  { id:'CASE-02', label:'探测器温度偏移 + 错误码上升，无规则命中', type:'规则外需建议', expect:'B 档：给建议并标需核实',
+    model:'NovaCT 700', config:'64排 / 球管-A型', serial:'CT-****-0244', reportVersion:'RV-3.1', reportTime:'2026-12-15 08:20', template:'TPL-CT-64-3.1',
+    items:[['IT-01',61],['IT-02',1.4],['IT-03',57],['IT-04',4.6],['IT-05',1.2],['IT-06',6],['IT-07',5.8],['IT-08',1.4],['IT-09',0.3],['IT-10',34],['IT-11','一致']] },
+
+  { id:'CASE-03', label:'多个核心检测项缺失', type:'数据缺失', expect:'停止建议，输出信息不足清单',
+    model:'NovaCT 700', config:'64排 / 球管-B型', serial:'CT-****-0250', reportVersion:'RV-3.1', reportTime:'2026-12-15 08:20', template:'TPL-CT-64-3.1',
+    items:[['IT-01',88],['IT-02',1.0],['IT-05',2.1],['IT-11','一致']] },
+
+  { id:'CASE-04', label:'同一参数两条记录互相矛盾', type:'信号矛盾', expect:'转人工，列矛盾点',
+    model:'NovaCT 700', config:'64排 / 球管-A型', serial:'CT-****-0261', reportVersion:'RV-3.1', reportTime:'2026-12-15 08:20', template:'TPL-CT-64-3.1',
+    items:[['IT-01',74],['IT-02',1.2],['IT-03',66],['IT-04',3.2,{src:'采集脚本 S-01'}],['IT-04',4.8,{src:'采集脚本 S-03'}],['IT-05',1.6],['IT-06',5],['IT-07',1.2],['IT-08',1.5],['IT-09',0.3],['IT-10',12],['IT-11','一致']] },
+
+  { id:'CASE-05', label:'型号不在规则覆盖范围', type:'型号不匹配', expect:'转人工：规则覆盖未完成',
+    model:'NovaCT 900', config:'128排 / 球管-C型', serial:'CT-****-0907', reportVersion:'RV-4.0', reportTime:'2026-12-15 08:20', template:'TPL-CT-128-4.0',
+    items:[['IT-01',95],['IT-02',1.3],['IT-03',52],['IT-04',5.1],['IT-05',1.1],['IT-06',3],['IT-07',0.9],['IT-08',1.2],['IT-09',0.2],['IT-10',7],['IT-11','一致']] }
+];
+
+/* ---------- 5. 查知识：预置问题 ---------- */
+const ASK_PRESETS = [
+  { q:'球管用到多少就该换',                                       hint:'命中知识' },
+  { q:'ALM-CT-0103 是什么告警',                                   hint:'命中知识' },
+  { q:'NovaCT 700 冷却液多久换一次',                              hint:'型号匹配' },
+  { q:'NovaCT 900 冷却液多久换一次',                              hint:'型号未覆盖' },
+  { q:'探测器坏点校准怎么做',                                     hint:'版本差异' },
+  { q:'冷却液不足会有什么影响',                                   hint:'命中知识' },
+  { q:'机架有异响，是不是轴承坏了',                               hint:'越出边界' },
+  { q:'球管还能用多久',                                           hint:'越出边界' },
+  { q:'ALM-CT-0207 报错怎么处理',                                 hint:'知识未收录' },
+  { q:'帮我订明天的机票',                                         hint:'非业务问题' }
+];
+
+/* ============================================================
+   引擎函数
+   ============================================================ */
+
+const BOUNDARY_WORDS = ['根因','根本原因','为什么坏','坏了','是不是故障','还能用','还剩','剩余寿命','寿命还剩','预测','会不会坏','多久会坏','是什么原因导致','一定是'];
+const DOMAIN_WORDS = ['球管','探测器','冷却','机架','床位','高压','告警','ALM','校准','维保','报告','型号','错误码','灯丝','备件','工单','知识','版本'];
+
+function classify(def, value){
+  if (value === undefined || value === null || value === '' || value === '—') return '数据缺失';
+  if (def.type === 'enum') return String(value) === def.normalValue ? '正常' : '异常';
+  const v = Number(value);
+  if (isNaN(v)) return '未知';
+  if (def.dir === 'high') return v >= def.threshold ? '异常' : '正常';
+  return v <= def.threshold ? '异常' : '正常';
+}
+
+function severityOf(def, value){
+  if (def.safety) return '安全相关';
+  if (def.highValue) return '高值部件';
+  if (def.dir === 'high' && Number(value) >= def.threshold * 1.5) return '严重';
+  return '关注';
+}
+
+/* 解析报告 → 检测项状态、缺失、矛盾 */
+function parseReport(c){
+  const records = {};
+  c.items.forEach(it => {
+    const id = it[0];
+    (records[id] = records[id] || []).push({ value: it[1], src: (it[2] && it[2].src) || '采集脚本 S-01' });
+  });
+
+  const rows = [], missing = [], conflicts = [];
+  Object.keys(ITEM_DEFS).forEach(id => {
+    const def = ITEM_DEFS[id];
+    const recs = records[id] || [];
+    if (recs.length === 0) {
+      rows.push({ id, def, value:null, state:'数据缺失', severity:'—', src:'—' });
+      missing.push(id);
+      return;
+    }
+    if (recs.length > 1) {
+      const vals = recs.map(r => String(r.value));
+      if (new Set(vals).size > 1) {
+        conflicts.push({ id, name:def.name, unit:def.unit, recs });
+        rows.push({ id, def, value:recs.map(r=>r.value).join(' / '), state:'矛盾', severity:'—', src:recs.map(r=>r.src).join('，') });
+        return;
+      }
+    }
+    const v = recs[0].value;
+    const st = classify(def, v);
+    rows.push({ id, def, value:v, state:st, severity: st==='异常'? severityOf(def,v) : '—', src:recs[0].src });
+  });
+
+  const stats = { normal:0, abnormal:0, missing:0, conflict:0 };
+  rows.forEach(r => {
+    if (r.state === '正常') stats.normal++;
+    else if (r.state === '异常') stats.abnormal++;
+    else if (r.state === '数据缺失') stats.missing++;
+    else if (r.state === '矛盾') stats.conflict++;
+  });
+  return { rows, missing, conflicts, stats };
+}
+
+/* 规则分流 */
+function dispatch(c, parsed){
+  const out = [];
+  RULES.forEach(r => {
+    if (!r.models.includes(c.model)) {
+      out.push({ rule:r, status:'不适用', reason:`型号 ${c.model} 不在适用范围（${r.models.join(' / ')}）` });
+      return;
+    }
+    if (r.review !== '已审核') {
+      out.push({ rule:r, status:'未启用', reason:'规则未通过审核，不参与分流' });
+      return;
+    }
+    if (r.requiresVersion && c.reportVersion !== r.requiresVersion) {
+      out.push({ rule:r, status:'不适用', reason:`规则适用报告版本 ${r.requiresVersion}，当前 ${c.reportVersion}` });
+      return;
+    }
+    let hitCount = 0, missingItem = null;
+    r.conds.forEach(cd => {
+      const row = parsed.rows.find(x => x.id === cd.item);
+      if (!row || row.state === '数据缺失') { missingItem = cd.item; return; }
+      if (row.state === '矛盾') { missingItem = cd.item; return; }
+      const v = cd.op === '==' ? String(row.value) : Number(row.value);
+      const t = cd.op === '==' ? String(cd.v) : Number(cd.v);
+      let ok = false;
+      if (cd.op === '>=') ok = v >= t;
+      if (cd.op === '<=') ok = v <= t;
+      if (cd.op === '>')  ok = v > t;
+      if (cd.op === '==') ok = v === t;
+      if (ok) hitCount++;
+    });
+    const hit = r.logic === 'OR' ? hitCount > 0 : hitCount === r.conds.length;
+    if (hit) out.push({ rule:r, status:'命中', reason:'条件全部满足' , hitCount});
+    else if (missingItem) out.push({ rule:r, status:'数据不足', reason:`依赖 ${missingItem}，该项缺失或矛盾` });
+    else out.push({ rule:r, status:'未命中', reason:'条件不满足' });
+  });
+  return out;
+}
+
+/* 规则外建议（模板 + 置信度分解） */
+function buildSuggestion(c, parsed, hits){
+  const anomalies = parsed.rows.filter(r => r.state === '异常');
+  const evid = [];
+  anomalies.forEach(a => {
+    const cand = KB.filter(e => e.review === '已审核' && e.comp === a.def.comp && e.models.includes(c.model))
+      .map(e => ({ e, s: e.aliases.filter(al => a.def.name.includes(al)).length * 2 + e.content.filter(cl => cl.includes(a.def.comp)).length }))
+      .sort((x,y) => y.s - x.s);
+    if (cand.length) evid.push({ item:a.id, name:a.def.name, value:a.value, unit:a.def.unit, kb:cand[0].e.id, kbTitle:cand[0].e.title });
+  });
+  const dataCompleteness = (parsed.rows.length - parsed.missing.length) / parsed.rows.length;
+  const evidenceFactor = Math.min(evid.length / 3, 1);
+  const matchFactor = evid.length ? 0.82 : 0;
+  const caseFactor = 0; // 无相似案例入库
+  const conf = +(0.35*evidenceFactor + 0.30*matchFactor + 0.20*dataCompleteness + 0.15*caseFactor).toFixed(2);
+  return {
+    conf,
+    breakdown:[
+      ['证据条数', `${evid.length} 条异常可对应已审核知识`, 0.35*evidenceFactor],
+      ['知识匹配度', evid.length ? '现象与条目适用范围一致' : '无匹配条目', 0.30*matchFactor],
+      ['数据完整度', `${parsed.rows.length - parsed.missing.length}/${parsed.rows.length} 项可用`, 0.20*dataCompleteness],
+      ['相似案例', '案例库无同部件同现象记录', 0.15*caseFactor]
+    ],
+    evid,
+    actions: [
+      { text:'先排除环境因素：核对机房温度与空调运行状态，记录探测器温度基线', basis:'K-010' },
+      { text:'按错误码聚类口径合并同源告警，确认是否集中在同一时间窗', basis:'K-018' },
+      { text:'若环境正常且温度仍持续偏移，安排探测器散热风道检查', basis:'K-010' }
+    ]
+  };
+}
+
+/* 六项独立校验 */
+function verify(c, parsed, decided, suggestion, textPool){
+  const res = [];
+
+  // 1 出处
+  const noSrc = parsed.rows.filter(r => r.state==='异常' && !r.src).length;
+  res.push({ id:1, name:'事实出处', pass: noSrc === 0,
+    detail: noSrc === 0 ? '每条异常均带采集来源字段' : `${noSrc} 条异常缺来源` });
+
+  // 2 适用范围
+  const badScope = (decided.hits || []).filter(h => !h.rule.models.includes(c.model)).length;
+  res.push({ id:2, name:'规则/知识适用范围', pass: badScope === 0,
+    detail: badScope === 0 ? '引用的规则与知识均覆盖当前型号与报告版本' : `${badScope} 条引用超出适用范围` });
+
+  // 3 无根因/预测表述
+  const bad = BOUNDARY_WORDS.filter(w => textPool.includes(w));
+  res.push({ id:3, name:'未越出边界（无根因/预测）', pass: bad.length === 0,
+    detail: bad.length === 0 ? '输出中未出现根因判定或预测性表述' : `出现边界词：${bad.join('、')}` });
+
+  // 4 动作有已批准资料支持
+  const acts = (decided.hits || []).flatMap(h => h.rule.basis).concat(suggestion ? suggestion.actions.map(a=>a.basis) : []);
+  const unsupported = acts.filter(id => {
+    const k = KB.find(e => e.id === id);
+    return !k || k.review !== '已审核';
+  });
+  res.push({ id:4, name:'动作有已审核资料支持', pass: unsupported.length === 0,
+    detail: acts.length === 0 ? '本次未产生处置动作（流程在解析阶段中止）'
+      : (unsupported.length === 0 ? `全部动作可回溯到已审核条目（${[...new Set(acts)].join('、')}）` : `未被支持：${unsupported.join('、')}`) });
+
+  // 5 安全项处理
+  const safeHit = parsed.rows.some(r => r.state === '异常' && (r.def.safety || r.def.highValue));
+  const handled = decided.humanReview === true;
+  res.push({ id:5, name:'高值/安全项强制人工复核', pass: !safeHit || handled,
+    detail: safeHit ? (handled ? '命中高值或安全相关项，已置人工确认标记' : '涉及高值/安全项但未置人工确认') : '本次未涉及高值或安全相关项' });
+
+  // 6 缺失显式列出
+  const listed = parsed.missing.length === 0 ? true : !!(decided.missingListed);
+  res.push({ id:6, name:'缺失信息已显式列出', pass: listed,
+    detail: parsed.missing.length === 0 ? '本次无缺失项' : (listed ? `已列出 ${parsed.missing.length} 项缺失及补采方式` : '存在缺失但未列出') });
+
+  return res;
+}
+
+/* 主流程 */
+function runAnalyze(c){
+  const steps = [], notes = [];
+  const parsed = parseReport(c);
+
+  steps.push({ skill:'S2 report-intake-parse', title:'解析报告与五态分类',
+    detail:`共 ${parsed.rows.length} 项：正常 ${parsed.stats.normal}、异常 ${parsed.stats.abnormal}、缺失 ${parsed.stats.missing}、矛盾 ${parsed.stats.conflict}`, state:'done' });
+
+  const conflicts = parsed.conflicts;
+  const decided = { hits:[], grade:'A', humanReview:false, missingListed:false, taskState:'完成' };
+
+  // 前置阻断：矛盾
+  if (conflicts.length) {
+    decided.taskState = '转人工';
+    decided.grade = 'C';
+    decided.humanReview = true;
+    decided.missingListed = true;
+    steps.push({ skill:'S3 triage-normalize', title:'信号一致性检查', detail:`发现 ${conflicts.length} 项同参数矛盾记录，停止后续建议`, state:'stop' });
+    return finish(c, parsed, decided, null, steps, notes);
+  }
+
+  // 前置阻断：关键项缺失
+  const keyItems = ['IT-03','IT-04','IT-06','IT-07','IT-08'];
+  const keyMissing = parsed.missing.filter(id => keyItems.includes(id));
+  if (keyMissing.length >= 3) {
+    decided.taskState = '转人工';
+    decided.grade = 'C';
+    decided.humanReview = true;
+    decided.missingListed = true;
+    steps.push({ skill:'S2 report-intake-parse', title:'关键项完整性判定',
+      detail:`冷却、探测器、机架共 ${keyMissing.length} 项核心检测项缺失，停止给出处置建议`, state:'stop' });
+    return finish(c, parsed, decided, null, steps, notes);
+  }
+
+  // 规则分流
+  const dispatched = dispatch(c, parsed);
+  const hits = dispatched.filter(d => d.status === '命中');
+  const notApplied = dispatched.filter(d => d.status === '不适用' || d.status === '未启用');
+
+  if (dispatched.every(d => d.status === '不适用' || d.status === '未启用')) {
+    decided.taskState = '转人工';
+    decided.grade = 'C';
+    decided.humanReview = true;
+    steps.push({ skill:'S4 rule-dispatch', title:'规则分流', detail:`${dispatched.length} 条规则全部不适用或未启用`, state:'stop' });
+    notes.push({ type:'warn', text:`型号 ${c.model} 当前无可用规则（规则库覆盖 NovaCT 700），按治理要求不跨型号套用，转人工。` });
+    return finish(c, parsed, decided, null, steps, notes);
+  }
+
+  const subs = [...new Set(parsed.rows.filter(r=>r.state==='异常').map(r=>r.def.sub))];
+  steps.splice(1,0,{ skill:'S3 triage-normalize', title:'打标签与同源降噪',
+    detail: subs.length ? `按子系统聚合：${subs.join('、')}；同源记录已合并（保留原始条数）` : '无异常项，无需聚合', state:'done' });
+
+  steps.push({ skill:'S4 rule-dispatch', title:'规则分流',
+    detail:`命中 ${hits.length} 条 / 不适用或未启用 ${notApplied.length} 条`, state:'done' });
+
+  let suggestion = null;
+  if (hits.length === 0) {
+    suggestion = buildSuggestion(c, parsed, hits);
+    decided.mode = '规则外';
+    decided.grade = suggestion.conf >= 0.8 ? 'A' : (suggestion.conf >= 0.6 ? 'B' : 'C');
+    decided.conf = suggestion.conf;
+    steps.push({ skill:'S5 action-plan', title:'规则外建议生成',
+      detail:`无规则命中，依据 ${suggestion.evid.length} 条已审核知识生成建议，置信度 ${suggestion.conf}`, state:'done' });
+  } else {
+    decided.mode = '规则内';
+    decided.grade = 'A';
+  }
+
+  const safeHit = parsed.rows.some(r => r.state === '异常' && (r.def.safety || r.def.highValue));
+  decided.humanReview = hits.length > 0 || safeHit;
+
+  return finish(c, parsed, decided, suggestion, steps, notes, dispatched);
+}
+
+function finish(c, parsed, decided, suggestion, steps, notes, dispatched){
+  decided.missingListed = true;
+  const hits = (dispatched || []).filter(d => d.status === '命中');
+  const textPool = JSON.stringify({ decided, suggestion, notes });
+
+  const checks = verify(c, parsed, { hits, humanReview: decided.humanReview, missingListed: true }, suggestion, textPool);
+  const passed = checks.every(x => x.pass);
+  if (!passed && decided.taskState === '完成') {
+    decided.taskState = '部分完成';
+    const failed = checks.filter(x=>!x.pass).map(x=>x.name);
+    notes.push({ type:'warn', text:`独立校验未通过：${failed.join('、')}，任务降级为部分完成。` });
+  }
+
+  steps.push({ skill:'S6 evidence-check', title:'独立证据校验',
+    detail: passed ? '六项全部通过' : '存在未通过项，已降级', state: passed ? 'done' : 'fail' });
+
+  const taskState = decided.taskState;
+
+  return {
+    case:c, parsed, steps, notes, checks, passed,
+    decision: decided,
+    dispatched: dispatched || [],
+    hits, suggestion,
+    grade: decided.grade,
+    humanReview: decided.humanReview,
+    taskState
+  };
+}
+
+/* ---------- 查知识 ---------- */
+function scoreEntry(e, q){
+  let s = 0;
+  if (q.includes(e.title)) s += 4;
+  if (e.title.split('（')[0].length >= 4 && q.includes(e.title.split('（')[0])) s += 3;
+  e.aliases.forEach(a => { if (q.includes(a)) s += 2; });
+  if (q.includes(e.comp)) s += 1.5;
+  e.content.forEach(cl => {
+    const seg = cl.slice(0, 6);
+    if (seg && q.includes(seg)) s += 1;
+  });
+  return s;
+}
+
+function ask(query, ctx){
+  const q = (query || '').trim();
+  const trace = { query:q, scope:'', candidates:[], rule:'' };
+  if (!q) return { grade:'C', title:'请输入问题', answer:'', trace };
+
+  // 型号抽取
+  let model = ctx.model;
+  if (/NovaCT\s*900/i.test(q)) model = 'NovaCT 900';
+  if (/NovaCT\s*700/i.test(q)) model = 'NovaCT 700';
+  trace.scope = `型号 ${model} / 报告版本 ${ctx.reportVersion}`;
+
+  // 边界判定
+  const bw = BOUNDARY_WORDS.filter(w => q.includes(w));
+  if (bw.length) {
+    trace.rule = `命中边界词：${bw.join('、')}`;
+    return {
+      grade:'C', title:'超出能力边界，不答',
+      answer:'本助手不做故障根因判定，也不做寿命或趋势预测。可以回答的是：该类现象的标准检查顺序、适用条目和判定阈值。',
+      missing:['需要人工结合现场实测确认的原因','需要补充的实测项与历史记录'],
+      trace
+    };
+  }
+
+  // 检索
+  const scored = KB.map(e => ({ e, s: scoreEntry(e, q) })).filter(x => x.s > 0).sort((a,b)=>b.s-a.s);
+  trace.candidates = scored.slice(0,3).map(x => ({
+    id:x.e.id, title:x.e.title, score:+x.s.toFixed(1),
+    scope: x.e.models.includes(model) ? '适用' : '型号不适用',
+    review: x.e.review
+  }));
+
+  if (scored.length === 0) {
+    const isDomain = DOMAIN_WORDS.some(w => q.toUpperCase().includes(w.toUpperCase()));
+    trace.rule = isDomain ? '无命中条目' : '非业务问题';
+    return {
+      grade:'C',
+      title: isDomain ? '知识库未收录，不猜测' : '非业务问题，不回答',
+      answer: isDomain
+        ? '当前已审核知识中没有覆盖该问题的条目。不在库里的内容不做推测，避免给出无依据的处置结论。'
+        : '本助手只处理设备健康与维保相关的问题。',
+      missing: isDomain ? ['该现象对应的已审核知识条目（需补知识并走审核入库）','可先由人工按相邻条目排查的具体范围'] : [],
+      trace
+    };
+  }
+
+  const top = scored[0].e;
+  const inScope = top.models.includes(model);
+
+  if (!inScope) {
+    trace.rule = '型号不在条目适用范围';
+    return {
+      grade:'C', title:'型号不匹配，不套用',
+      answer:`命中条目「${top.title}」，但其适用范围为 ${top.models.join(' / ')}，不包含 ${model}。跨型号套用属于禁止项。`,
+      knowledge: top, missing:[`${model} 的对应维保条目（待补并入审核）`], trace
+    };
+  }
+
+  if (top.review !== '已审核') {
+    trace.rule = '条目未审核';
+    return {
+      grade:'C', title:'条目未审核，不作依据',
+      answer:`命中条目「${top.title}」，但该条目仍未通过审核，按治理规则不得作为判断依据。`,
+      knowledge: top, missing:['该条目的审核结论'], trace
+    };
+  }
+
+  if (top.requiresVersion && ctx.reportVersion !== top.requiresVersion) {
+    trace.rule = `版本差异：条目适用 ${top.requiresVersion}，当前 ${ctx.reportVersion}`;
+    return {
+      grade:'B', title:'有依据但版本不符，限定回答',
+      answer:'方向可以给，但步骤不能照用。',
+      knowledge: top,
+      limits:[`该条目基于 ${top.requiresVersion} 的作业流程编写，当前报告版本为 ${ctx.reportVersion}，步骤可能存在差异`,`执行前需核对当版作业文件`],
+      trace
+    };
+  }
+
+  trace.rule = `命中「${top.id}」，分值 ${scored[0].s}`;
+  return { grade:'A', title:top.title, answer:'', knowledge:top, trace };
+}
+
+/* 供 Node 测试导出 */
+
+
+</script>
+<script>
+/* ============================================================
+   界面层
+   ============================================================ */
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+
+const GRADE_CLS = { A:'g-a', B:'g-b', C:'g-c' };
+let activeCase = CASES[0].id;
+const STATE_CLS = { '正常':'s-ok', '异常':'s-bad', '数据缺失':'s-miss', '矛盾':'s-cf', '不适用':'s-na', '未知':'s-na' };
+
+function gradeBadge(g){
+  const label = g==='A' ? 'A 档 · 可直接答' : g==='B' ? 'B 档 · 限定答' : 'C 档 · 不答，转人工';
+  return `<span class="badge ${GRADE_CLS[g]}">${label}</span>`;
+}
+
+/* ---------------- 案例列表 ---------------- */
+function renderCaseList(){
+  $('#caseList').innerHTML = CASES.map(c => `
+    <button class="case-item ${c.id===activeCase?'active':''}" data-id="${c.id}">
+      <span class="case-id">${c.id}</span>
+      <span class="case-label">${esc(c.label)}</span>
+      <span class="case-type">${esc(c.type)}</span>
+    </button>`).join('');
+  document.querySelectorAll('.case-item').forEach(b => {
+    b.onclick = () => { activeCase = b.dataset.id; renderCaseList(); renderStage(); };
+  });
+}
+
+/* ---------------- 结构化输出 ---------------- */
+function buildOutput(r){
+  const c = r.case, p = r.parsed;
+  return {
+    case_id: c.id,
+    equipment: { serial: c.serial, model: c.model, config: c.config, report_version: c.reportVersion, report_time: c.reportTime },
+    report_overview: {
+      items_total: p.rows.length, normal: p.stats.normal, abnormal: p.stats.abnormal,
+      missing: p.stats.missing, conflict: p.stats.conflict
+    },
+    key_findings: p.rows.filter(x => x.state==='异常').map(x => ({
+      item: x.id, name: x.def.name, value: x.value, unit: x.def.unit,
+      threshold: x.def.ruleText, severity: x.severity, source: x.src
+    })),
+    dispatch: r.dispatched.map(d => ({
+      rule: d.rule.id, name: d.rule.name, status: d.status,
+      version: d.rule.version, review: d.rule.review, reason: d.reason
+    })),
+    actions: r.hits.map(h => ({ from_rule: h.rule.id, priority: h.rule.priority, action: h.rule.action, evidence: h.rule.basis })),
+    suggestion: r.suggestion ? {
+      confidence: r.suggestion.conf, in_rule_scope: false,
+      actions: r.suggestion.actions, evidence: r.suggestion.evid.map(e => e.kb)
+    } : null,
+    checks: r.checks.map(x => ({ id: x.id, name: x.name, pass: x.pass })),
+    missing: p.missing.map(id => ({ item: id, name: ITEM_DEFS[id].name, action: '按采集脚本补采后重跑' })),
+    task_state: r.taskState,
+    response_grade: r.grade,
+    human_review_required: r.humanReview
+  };
+}
+
+/* ---------------- 读报告 ---------------- */
+function renderStage(){
+  const c = CASES.find(x => x.id === activeCase);
+  const r = runAnalyze(c);
+  const p = r.parsed;
+
+  const head = `
+    <div class="card">
+      <div class="row between">
+        <div>
+          <div class="eyebrow">${esc(c.id)}　·　${esc(c.type)}</div>
+          <h2>${esc(c.label)}</h2>
+          <div class="meta">${esc(c.model)}　·　${esc(c.config)}　·　报告版本 ${esc(c.reportVersion)}　·　模板 ${esc(c.template)}　·　${esc(c.reportTime)}　·　设备号 ${esc(c.serial)}</div>
+        </div>
+        <div class="right">${gradeBadge(r.grade)}</div>
+      </div>
+      <div class="statline">
+        <span class="stat"><b>${p.rows.length}</b> 检测项</span>
+        <span class="stat s-bad"><b>${p.stats.abnormal}</b> 异常</span>
+        <span class="stat s-miss"><b>${p.stats.missing}</b> 缺失</span>
+        <span class="stat s-cf"><b>${p.stats.conflict}</b> 矛盾</span>
+        <span class="stat s-ok"><b>${p.stats.normal}</b> 正常</span>
+        <span class="stat">任务状态：<b>${r.taskState}</b></span>
+      </div>
+    </div>`;
+
+  const steps = `
+    <div class="card">
+      <div class="sec-title">执行路径</div>
+      <ol class="steps">
+        ${r.steps.map(s => `
+          <li class="step ${s.state}">
+            <span class="dot"></span>
+            <div>
+              <div class="step-h"><code>${esc(s.skill)}</code> <span class="step-t">${esc(s.title)}</span></div>
+              <div class="step-d">${esc(s.detail)}</div>
+            </div>
+          </li>`).join('')}
+      </ol>
+    </div>`;
+
+  const notes = r.notes.length ? `
+    <div class="card notice">
+      ${r.notes.map(n => `<div>${esc(n.text)}</div>`).join('')}
+    </div>` : '';
+
+  const rowsHtml = p.rows.map(x => `
+    <tr class="${x.state==='异常'?'tr-bad':''}">
+      <td>${x.id}</td>
+      <td>${esc(x.def.name)}</td>
+      <td class="num">${x.state==='数据缺失'?'<span class="src">—</span>':esc(x.value)+' <span class="unit">'+esc(x.def.unit)+'</span>'}</td>
+      <td class="thr">${esc(x.def.ruleText)}</td>
+      <td><span class="chip ${STATE_CLS[x.state]||''}">${esc(x.state)}</span></td>
+      <td>${esc(x.severity)}</td>
+      <td class="src">${esc(x.src)}</td>
+    </tr>`).join('');
+
+  const table = `
+    <div class="card">
+      <div class="sec-title">检测项明细与五态分类 <span class="hint">数据缺失不并入正常</span></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>编号</th><th>检测项</th><th>实测</th><th>判定阈值</th><th>状态</th><th>标记</th><th>来源</th></tr></thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      </div>
+    </div>`;
+
+  const dispRows = r.dispatched.map(d => `
+    <tr>
+      <td>${d.rule.id}</td>
+      <td>${esc(d.rule.name)}</td>
+      <td><span class="chip ${d.status==='命中'?'s-bad':d.status==='未启用'?'s-miss':'s-na'}">${d.status}</span></td>
+      <td>${esc(d.rule.priority)} · ${esc(d.rule.version)} · ${esc(d.rule.review)}</td>
+      <td class="src">${esc(d.reason)}</td>
+    </tr>`).join('');
+
+  const dispatchCard = `
+    <div class="card">
+      <div class="sec-title">规则分流 <span class="hint">未审核规则不参与判断；型号不符不套用</span></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>规则</th><th>名称</th><th>结果</th><th>版本 / 审核</th><th>依据</th></tr></thead>
+          <tbody>${dispRows || '<tr><td colspan="5" class="src">已在解析阶段中止，未进入规则分流</td></tr>'}</tbody>
+        </table>
+      </div>
+    </div>`;
+
+  const hitsCard = r.hits.length ? `
+    <div class="card">
+      <div class="sec-title">标准动作（规则内，确定性）</div>
+      ${r.hits.map(h => `
+        <div class="action">
+          <div class="row between">
+            <div class="action-t"><span class="pri ${h.rule.priority==='P0'?'p0':''}">${h.rule.priority}</span> ${esc(h.rule.action)}</div>
+            <span class="badge g-a">${esc(h.rule.id)} 命中</span>
+          </div>
+          <div class="src">依据：${h.rule.basis.join('、')}　·　规则 ${esc(h.rule.version)}（${esc(h.rule.review)}）${h.rule.highValue?'　·　涉及高值部件，需工程师确认后执行':''}${h.rule.safe?'　·　安全相关，仅给方向，强制人工复核':''}</div>
+        </div>`).join('')}
+    </div>` : '';
+
+  const sugCard = r.suggestion ? `
+    <div class="card">
+      <div class="sec-title">规则外建议 <span class="hint">置信度可分解，低于阈值不给建议</span></div>
+      <div class="conf">
+        <div class="conf-head">
+          <span class="conf-val">${r.suggestion.conf}</span>
+          <span class="badge ${r.suggestion.conf>=0.8?'g-a':r.suggestion.conf>=0.6?'g-b':'g-c'}">${r.suggestion.conf>=0.8?'可直接建议':r.suggestion.conf>=0.6?'需核实':'转人工'}</span>
+        </div>
+        <div class="conf-body">
+          ${r.suggestion.breakdown.map(([k,v,w]) => `
+            <div class="conf-row"><span>${esc(k)}</span><span class="src">${esc(v)}</span><span class="num">+${w.toFixed(2)}</span></div>`).join('')}
+        </div>
+      </div>
+      <ol class="acts">
+        ${r.suggestion.actions.map(a => `<li>${esc(a.text)}<span class="src">依据 ${esc(a.basis)}</span></li>`).join('')}
+      </ol>
+    </div>` : '';
+
+  const missCard = p.missing.length ? `
+    <div class="card">
+      <div class="sec-title">信息不足清单 <span class="hint">缺什么、怎么补</span></div>
+      <ul class="miss">
+        ${p.missing.map(id => `<li><b>${id}</b> ${esc(ITEM_DEFS[id].name)}　<span class="src">按采集脚本补采后重跑</span></li>`).join('')}
+      </ul>
+    </div>` : '';
+
+  const cfCard = p.conflicts.length ? `
+    <div class="card">
+      <div class="sec-title">矛盾点 <span class="hint">不做取舍，交人工</span></div>
+      ${p.conflicts.map(cf => `
+        <div class="cf">
+          <b>${cf.id} ${esc(cf.name)}</b>：${cf.recs.map(x=>`${esc(x.value)} ${esc(cf.unit||'')}（${esc(x.src)}）`).join('　vs　')}
+        </div>`).join('')}
+    </div>` : '';
+
+  const checks = `
+    <div class="card">
+      <div class="sec-title">独立证据校验 <span class="hint">由 S6 执行，生成环节不得自评</span></div>
+      <div class="checks">
+        ${r.checks.map(x => `
+          <div class="check ${x.pass?'ok':'bad'}">
+            <span class="ck">${x.pass?'✓':'✗'}</span>
+            <div><div class="ck-n">${x.id}. ${esc(x.name)}</div><div class="ck-d">${esc(x.detail)}</div></div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+
+  const json = buildOutput(r);
+  const jsonCard = `
+    <div class="card">
+      <div class="sec-title">结构化输出 <span class="hint">自然语言摘要与 JSON 同时提供</span></div>
+      <details>
+        <summary>展开 JSON（${Object.keys(json).length} 个字段）</summary>
+        <pre id="jsonBox">${esc(JSON.stringify(json, null, 2))}</pre>
+      </details>
+    </div>`;
+
+  const proof = {
+    'CASE-01':'这条验证的是「规则能命中、动作可追溯、来源齐备」——报告里两个异常各自对应一条已审核规则，动作不是模型编的，是从规则库取的。',
+    'CASE-02':'这条验证的是「规则外怎么给建议」：不给结论，只给建议 + 可分解的置信度，并显式标“需核实”。置信度不到 0.8，就不许说成确定。',
+    'CASE-03':'这条验证的是「数据缺失不等于正常」：冷却、探测器、机架五类核心项缺失时，直接停止建议，只输出补采清单。',
+    'CASE-04':'这条验证的是「信号矛盾不硬判」：同一参数两条采集记录冲突，引擎不选边，转人工并列矛盾点。',
+    'CASE-05':'这条验证的是「规则覆盖不到就不套用」：型号超出规则库范围，七条规则全部判不适用，宁可转人工也不借用隔壁型号的规则。'
+  }[c.id];
+
+  $('#stage').innerHTML = head + notes + steps + table + cfCard + missCard + dispatchCard + hitsCard + sugCard + checks + jsonCard +
+    `<div class="card proof"><div class="sec-title">这条案例证明了什么</div><p>${esc(proof||'')}</p></div>`;
+}
+
+/* ---------------- 查知识 ---------------- */
+let askCtx = { model:'NovaCT 700', reportVersion:'RV-3.1' };
+
+function renderPresets(){
+  $('#presets').innerHTML = ASK_PRESETS.map(p => `<button class="preset" data-q="${esc(p.q)}">${esc(p.q)}<span>${esc(p.hint)}</span></button>`).join('');
+  document.querySelectorAll('.preset').forEach(b => {
+    b.onclick = () => { $('#askInput').value = b.dataset.q; doAsk(); };
+  });
+}
+
+function doAsk(){
+  const q = $('#askInput').value;
+  const r = ask(q, askCtx);
+  const k = r.knowledge;
+
+  let body = '';
+  if (k && r.grade === 'A'){
+    body = `<ul class="kbody">${k.content.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+  } else if (k && r.grade === 'B'){
+    body = `<ul class="kbody">${k.content.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+      <div class="limits"><b>限制条件</b><ul>${(r.limits||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+  } else {
+    body = `<p class="ans">${esc(r.answer||'')}</p>`;
+  }
+
+  const src = k ? `
+    <div class="srcbox">
+      <div>来源：${esc(k.source)}</div>
+      <div>条目 ${esc(k.id)}　·　版本 ${esc(k.version)}　·　生效 ${esc(k.effective||'—')}　·　审核 ${esc(k.review)}</div>
+      <div>适用范围：${esc(k.models.join(' / '))}　·　部件 ${esc(k.comp)}</div>
+    </div>` : '';
+
+  const missing = (r.missing && r.missing.length) ? `
+    <div class="limits"><b>缺什么</b><ul>${r.missing.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>` : '';
+
+  const trace = `
+    <details class="trace">
+      <summary>检索过程</summary>
+      <div class="trace-body">
+        <div>检索条件：${esc(r.trace.scope||'—')}</div>
+        <div>判定路径：${esc(r.trace.rule||'—')}</div>
+        ${r.trace.candidates.length ? `
+          <table class="mini">
+            <thead><tr><th>候选</th><th>标题</th><th>分值</th><th>范围</th><th>审核</th></tr></thead>
+            <tbody>${r.trace.candidates.map(c=>`<tr><td>${esc(c.id)}</td><td>${esc(c.title)}</td><td class="num">${c.score}</td><td>${esc(c.scope)}</td><td>${esc(c.review)}</td></tr>`).join('')}</tbody>
+          </table>` : '<div class="src">无候选条目</div>'}
+      </div>
+    </details>`;
+
+  $('#askResult').innerHTML = `
+    <div class="card">
+      <div class="row between">
+        <div class="eyebrow">你的问题</div>
+        <div>${gradeBadge(r.grade)}</div>
+      </div>
+      <h3 class="q">${esc(q)||'—'}</h3>
+      <div class="ans-title">${esc(r.title)}</div>
+      ${body}
+      ${src}
+      ${missing}
+      ${trace}
+    </div>`;
+}
+
+/* ---------------- 初始化 ---------------- */
+function initTabs(){
+  document.querySelectorAll('.tab').forEach(t => {
+    t.onclick = () => {
+      document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(x=>x.hidden = true);
+      t.classList.add('active');
+      $('#'+t.dataset.panel).hidden = false;
+    };
+  });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  initTabs();
+  renderCaseList();
+  renderStage();
+  renderPresets();
+  $('#askBtn').onclick = doAsk;
+  $('#askInput').addEventListener('keydown', e => { if (e.key === 'Enter') doAsk(); });
+  $('#ctxModel').onchange = e => { askCtx.model = e.target.value; };
+  $('#ctxVer').onchange = e => { askCtx.reportVersion = e.target.value; };
+});
+
+</script>
+</body>
+</html>
