@@ -294,7 +294,7 @@ select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;font-size
         <li>30 秒：一句话定位，说明两个模式为什么在一个产品里。</li>
         <li>2 分钟：查知识。问「球管用到多少就该换」看来源与适用范围；再问「NovaCT 900 冷却液多久换一次」，触发型号不匹配转人工。</li>
         <li>4 分钟：读报告。CASE-01 看规则内动作可追溯；CASE-02 看规则外建议与置信度分解；CASE-05 看规则覆盖不到就不套用。</li>
-        <li>1 分钟：切到 CASE-03 或 CASE-04，讲数据缺失与信号矛盾时为什么必须停。</li>
+        <li>1 分钟：切到 CASE-03 或 CASE-04，讲数据缺失与信号矛盾时为什么必须停；再点 CASE-06，看证据不足时建议被收回、只列待补证据。</li>
         <li>30 秒：边界——不判根因、不预测、不建单。</li>
       </ol>
     </div>
@@ -404,7 +404,7 @@ const KB = [
     source:'服务作业规范（自编脱敏样例）· 第5章 探测器', version:'v3.0', effective:'2026-07-01', review:'已审核', requiresVersion:'RV-3.2' },
 
   { id:'K-010', title:'探测器温度漂移的检查顺序', type:'操作', models:['NovaCT 700','NovaCT 900'],
-    comp:'探测器', aliases:['探测器温度','温度漂移','温度偏离','温漂'],
+    comp:'探测器', aliases:['探测器温度','温度漂移','温度偏离','温漂','机房温度','环境温度','空调'],
     content:['先看机房环境温度与空调运行状态','再查探测器散热风道是否堵塞','最后比对同型号基线值，判断是环境因素还是器件因素'],
     source:'影像设备维护参考手册（自编脱敏样例）· 第5章', version:'v1.2', effective:'2026-05-20', review:'已审核' },
 
@@ -434,7 +434,7 @@ const KB = [
     source:'服务作业规范（自编脱敏样例）· 第7章', version:'v1.0', effective:'2026-04-30', review:'已审核' },
 
   { id:'K-016', title:'软件版本对齐的前置要求', type:'规范', models:['NovaCT 700','NovaCT 900'],
-    comp:'软件', aliases:['版本','版本一致','对齐','升级'],
+    comp:'软件', aliases:['版本','版本一致','版本不一致','不一致','对齐','升级','能不能直接','直接校准'],
     content:['版本不一致时，校准类动作结果不可比，应先对齐','对齐前确认备份与回滚方案','对齐完成后重跑一次健康报告作为基线'],
     source:'服务作业规范（自编脱敏样例）· 第8章 软件', version:'v1.0', effective:'2026-06-01', review:'已审核' },
 
@@ -509,7 +509,11 @@ const CASES = [
 
   { id:'CASE-05', label:'型号不在规则覆盖范围', type:'型号不匹配', expect:'转人工：规则覆盖未完成',
     model:'NovaCT 900', config:'128排 / 球管-C型', serial:'CT-****-0907', reportVersion:'RV-4.0', reportTime:'2026-12-15 08:20', template:'TPL-CT-128-4.0',
-    items:[['IT-01',95],['IT-02',1.3],['IT-03',52],['IT-04',5.1],['IT-05',1.1],['IT-06',3],['IT-07',0.9],['IT-08',1.2],['IT-09',0.2],['IT-10',7],['IT-11','一致']] }
+    items:[['IT-01',95],['IT-02',1.3],['IT-03',52],['IT-04',5.1],['IT-05',1.1],['IT-06',3],['IT-07',0.9],['IT-08',1.2],['IT-09',0.2],['IT-10',7],['IT-11','一致']]
+  },
+  { id:'CASE-06', label:'仅一条错误码异常，证据不足', type:'证据不足', expect:'C 档：不出建议',
+    model:'NovaCT 700', config:'64排 / 球管-A型', serial:'CT-****-0277', reportVersion:'RV-3.1', reportTime:'2026-12-15 08:20', template:'TPL-CT-64-3.1',
+    items:[['IT-01',44],['IT-02',1.1],['IT-03',53],['IT-04',5.0],['IT-05',0.9],['IT-06',3],['IT-07',0.7],['IT-08',1.1],['IT-09',0.2],['IT-10',26],['IT-11','一致']] }
 ];
 
 /* ---------- 5. 查知识：预置问题 ---------- */
@@ -685,7 +689,7 @@ function verify(c, parsed, decided, suggestion, textPool){
     return !k || k.review !== '已审核';
   });
   res.push({ id:4, name:'动作有已审核资料支持', pass: unsupported.length === 0,
-    detail: acts.length === 0 ? '本次未产生处置动作（流程在解析阶段中止）'
+    detail: acts.length === 0 ? '本次未输出可执行动作（无规则命中且建议被保留，或流程中止）'
       : (unsupported.length === 0 ? `全部动作可回溯到已审核条目（${[...new Set(acts)].join('、')}）` : `未被支持：${unsupported.join('、')}`) });
 
   // 5 安全项处理
@@ -760,6 +764,15 @@ function runAnalyze(c){
   let suggestion = null;
   if (hits.length === 0) {
     suggestion = buildSuggestion(c, parsed, hits);
+    if (suggestion.conf < 0.6) {
+      suggestion.actions = [];
+      suggestion.withheld = true;
+      suggestion.need = ['至少 2 条可回溯的异常证据（当前 ' + suggestion.evid.length + ' 条）',
+                         '同部件的历史健康记录，用于判断是新增还是持续',
+                         '若涉及环境因素，需机房温湿度记录'];
+      decided.taskState = '部分完成';
+      notes.push({ type:'warn', text:`置信度 ${suggestion.conf} 低于 0.6，按规则不输出处置建议，任务降级为部分完成，只交人工并列出需补证据。` });
+    }
     decided.mode = '规则外';
     decided.grade = suggestion.conf >= 0.8 ? 'A' : (suggestion.conf >= 0.6 ? 'B' : 'C');
     decided.conf = suggestion.conf;
@@ -808,6 +821,9 @@ function finish(c, parsed, decided, suggestion, steps, notes, dispatched){
 /* ---------- 查知识 ---------- */
 function scoreEntry(e, q){
   let s = 0;
+  // 意图互斥：问温度/环境时，校准类条目降权
+  if (e.id === 'K-009' && (q.includes('温度') || q.includes('环境')) && !q.includes('坏点')) s -= 3;
+  if (e.id === 'K-016' && q.includes('版本') && (q.includes('校准') || q.includes('对齐'))) s += 2;
   if (q.includes(e.title)) s += 4;
   if (e.title.split('（')[0].length >= 4 && q.includes(e.title.split('（')[0])) s += 3;
   e.aliases.forEach(a => { if (q.includes(a)) s += 2; });
@@ -840,6 +856,27 @@ function ask(query, ctx){
       missing:['需要人工结合现场实测确认的原因','需要补充的实测项与历史记录'],
       trace
     };
+  }
+
+  // 多对象核对：问句里出现多个告警码时，未收录的必须显式说明
+  const codes = [...new Set((q.match(/ALM-CT-\d{4}/gi) || []).map(s => s.toUpperCase()))];
+  if (codes.length > 1) {
+    const known = codes.filter(cd => KB.some(e => e.aliases.some(a => a.toUpperCase() === cd)));
+    const unknown = codes.filter(cd => !known.includes(cd));
+    if (unknown.length) {
+      trace.rule = `多对象问句：已收录 ${known.join('、') || '无'}，未收录 ${unknown.join('、')}`;
+      const base = known.length ? KB.find(e => e.aliases.some(a => a.toUpperCase() === known[0])) : null;
+      return {
+        grade: 'B', title: '部分可答：有对象未收录，不做类推',
+        answer: base
+          ? `「${known[0]}」的含义与首查项可答（见下）；「${unknown.join('、')}」当前知识库未收录，不能据此推断两者是否同一类问题。`
+          : `「${unknown.join('、')}」均未收录，无法回答。`,
+        knowledge: base,
+        limits: [`未收录对象：${unknown.join('、')}`, '不同告警码是否同源需人工比对当版告警码表'],
+        missing: unknown.map(cd => `${cd} 的已审核条目（待补并入审核）`),
+        trace
+      };
+    }
   }
 
   // 检索
@@ -903,8 +940,7 @@ function ask(query, ctx){
 /* 供 Node 测试导出 */
 
 
-</script>
-<script>
+</script><script>
 /* ============================================================
    界面层
    ============================================================ */
@@ -1079,9 +1115,14 @@ function renderStage(){
             <div class="conf-row"><span>${esc(k)}</span><span class="src">${esc(v)}</span><span class="num">+${w.toFixed(2)}</span></div>`).join('')}
         </div>
       </div>
-      <ol class="acts">
-        ${r.suggestion.actions.map(a => `<li>${esc(a.text)}<span class="src">依据 ${esc(a.basis)}</span></li>`).join('')}
-      </ol>
+      ${r.suggestion.withheld
+        ? `<div class="limits"><b>建议已保留，不输出</b>
+             <div style="margin-top:4px">置信度低于 0.6，按规则不给动作，改为列出需补证据：</div>
+             <ul>${r.suggestion.need.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+           </div>`
+        : `<ol class="acts">
+             ${r.suggestion.actions.map(a => `<li>${esc(a.text)}<span class="src">依据 ${esc(a.basis)}</span></li>`).join('')}
+           </ol>`}
     </div>` : '';
 
   const missCard = p.missing.length ? `
@@ -1128,7 +1169,8 @@ function renderStage(){
     'CASE-02':'这条验证的是「规则外怎么给建议」：不给结论，只给建议 + 可分解的置信度，并显式标“需核实”。置信度不到 0.8，就不许说成确定。',
     'CASE-03':'这条验证的是「数据缺失不等于正常」：冷却、探测器、机架五类核心项缺失时，直接停止建议，只输出补采清单。',
     'CASE-04':'这条验证的是「信号矛盾不硬判」：同一参数两条采集记录冲突，引擎不选边，转人工并列矛盾点。',
-    'CASE-05':'这条验证的是「规则覆盖不到就不套用」：型号超出规则库范围，七条规则全部判不适用，宁可转人工也不借用隔壁型号的规则。'
+    'CASE-05':'这条验证的是「规则覆盖不到就不套用」：型号超出规则库范围，七条规则全部判不适用，宁可转人工也不借用隔壁型号的规则。',
+    'CASE-06':'这条验证的是「证据不足就不给建议」：只有一条异常、只对应一条知识，置信度 0.56，动作全部收回，改成列出还需要补什么证据。'
   }[c.id];
 
   $('#stage').innerHTML = head + notes + steps + table + cfCard + missCard + dispatchCard + hitsCard + sugCard + checks + jsonCard +
